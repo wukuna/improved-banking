@@ -18,14 +18,12 @@ import net.runelite.client.events.ProfileChanged;
 @Singleton
 final class ReleaseNotesNotice
 {
-	static final String RELEASE = "2026-11-19-presets";
+	static final String RELEASE = "2026-11-23-sidebar-and-previews";
 	static final String SEEN_KEY = "releaseNotesShown";
 	private static final String[] UPDATES = {
-			"Updated Wiki setups with activity-specific owned alternatives and separate combat methods.",
-			"Missing equipment now appears as a faded recommendation instead of leaving an unexplained gap.",
-			"Presets distinguish banked, carried and equipped items, with potion quantities and requirement notes.",
-			"Hide setups or alternative rows with x; restore them from Hidden sections at the top of the view.",
-			"Repeated banked inventory items now retain their normal withdrawal actions from every copy." };
+			"Find controls under View, Presets, Potions, Markers and Tools; changes apply immediately.",
+			"Worn-equipment previews now show grouped attack speed, set effects and additional bonuses.",
+			"Use RuneLite overlay backgrounds or customize background, text and accents." };
 
 	@Inject
 	private Client client;

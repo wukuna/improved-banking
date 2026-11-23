@@ -6,6 +6,35 @@ import net.runelite.client.config.*;
 @ConfigGroup("windowmarkers")
 public interface WindowMarkersConfig extends Config
 {
+
+	@net.runelite.client.config.ConfigSection(name = "Overlay colors", description = "Equipment panel and preview colors", position = 6, closedByDefault = true)
+	String overlayColors = "overlayColors";
+
+	@ConfigItem(keyName = "customOverlayColors", name = "Custom overlay colors", description = "Use custom colors instead of RuneLite's overlay background and the default text colors.", section = overlayColors, position = 0)
+	default boolean customOverlayColors()
+	{
+		return false;
+	}
+
+	@net.runelite.client.config.Alpha
+	@ConfigItem(keyName = "overlayBackgroundColor", name = "Background", description = "Custom overlay background and opacity.", section = overlayColors, position = 1)
+	default java.awt.Color overlayBackgroundColor()
+	{
+		return new java.awt.Color(25, 28, 27, 248);
+	}
+
+	@ConfigItem(keyName = "overlayTextColor", name = "Text", description = "Custom overlay text color.", section = overlayColors, position = 2)
+	default java.awt.Color overlayTextColor()
+	{
+		return new java.awt.Color(216, 216, 204);
+	}
+
+	@ConfigItem(keyName = "overlayHeadingColor", name = "Headings and accents", description = "Custom headings, borders and button text.", section = overlayColors, position = 3)
+	default java.awt.Color overlayHeadingColor()
+	{
+		return new java.awt.Color(239, 210, 139);
+	}
+
 	@ConfigItem(keyName = "hideSidePanel", name = "Hide side panel", position = -1, description = "Hide the sidebar icon while keeping the plugin enabled. Turn this off here to restore the panel.")
 	default boolean hideSidePanel()
 	{
@@ -323,7 +352,7 @@ public interface WindowMarkersConfig extends Config
 		return true;
 	}
 
-	@ConfigItem(section = bankLayout, keyName = "bankEquipmentPreview", name = "Preview worn equipment", description = "Hover the bank's worn-equipment button to preview equipped items and their base bonuses. Clicking still opens the native worn-equipment screen.", position = 27)
+	@ConfigItem(section = bankLayout, keyName = "bankEquipmentPreview", name = "Preview worn equipment", description = "Hover to preview worn gear, base bonuses, weapon speed and conditional set effects. Click to open the native worn-equipment screen.", position = 27)
 	default boolean bankEquipmentPreview()
 	{
 		return false;

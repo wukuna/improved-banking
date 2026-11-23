@@ -115,4 +115,16 @@ public class BankEquipmentPreviewTest
 			assertTrue(new Rectangle(0, 0, 765, 504).contains(BankEquipmentPreview.position(button, 765, 504)));
 		assertNull(BankEquipmentPreview.position(new Rectangle(), 200, 100));
 	}
+
+	@Test
+	public void effectsExpandThePreviewAndStayInsideSmallCanvases()
+	{
+		Rectangle button = new Rectangle(730, 470, 30, 30);
+		assertEquals(416, BankEquipmentPreview.position(button, 765, 504, 416).height);
+		Rectangle full = BankEquipmentPreview.position(button, 765, 504, 1000);
+		assertEquals(504, full.height);
+		assertTrue(new Rectangle(0, 0, 765, 504).contains(full));
+		assertNull(BankEquipmentPreview.position(button, 765, 200, 1000));
+	}
+
 }

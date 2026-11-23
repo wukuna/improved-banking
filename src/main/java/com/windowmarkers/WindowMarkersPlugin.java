@@ -356,17 +356,31 @@ public class WindowMarkersPlugin extends Plugin
 	@Subscribe
 	public void onConfigChanged(ConfigChanged event)
 	{
-		if ("windowmarkers".equals(event.getGroup()) && "hideSidePanel".equals(event.getKey()))
-			updateSidePanel();
+		if ("windowmarkers".equals(event.getGroup()))
+		{
+			if ("hideSidePanel".equals(event.getKey()))
+				updateSidePanel();
+			refreshSidebarSettings();
+		}
 	}
 
 	@Subscribe
 	public synchronized void onProfileChanged(ProfileChanged event)
 	{
 		updateSidePanel();
+		refreshSidebarSettings();
 		cancel();
 		bank = null;
 		load();
+	}
+
+	private void refreshSidebarSettings()
+	{
+		SwingUtilities.invokeLater(() ->
+		{
+			if (active && sidebar != null)
+				sidebar.refreshSettings();
+		});
 	}
 
 	@Subscribe
@@ -910,7 +924,7 @@ public class WindowMarkersPlugin extends Plugin
 		});
 	}
 
-	private void browseCatalogue(String query)
+	void browseCatalogue(String query)
 	{
 		List<BankCatalogue.Choice> choices;
 		String owner, layout;

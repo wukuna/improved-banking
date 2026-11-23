@@ -6,6 +6,7 @@ import net.runelite.client.ui.PluginPanel;
 
 final class BankSidebar extends PluginPanel
 {
+	private final BankSidebarSettings settings;
 	private JComboBox<CustomPresets.Preset> customPicker;
 	private JComboBox<String> layoutPicker;
 	private boolean refreshingLayouts;
@@ -14,16 +15,19 @@ final class BankSidebar extends PluginPanel
 
 	BankSidebar(WindowMarkersPlugin actions, MarkerLegend legend)
 	{
-		setLayout(new BorderLayout(0, 10));
+		super(false);
+		settings = new BankSidebarSettings(actions);
+		setLayout(new BorderLayout(0, 6));
+		setBorder(BorderFactory.createEmptyBorder(8, 6, 8, 6));
+		setBackground(SidebarStyle.BACKGROUND);
 		JPanel controls = new MarkerForm();
 		JPanel toolsPanel = new MarkerForm();
 		JPanel viewsPanel = new MarkerForm();
 		JPanel guidePanel = new MarkerForm();
 		guidePanel.setVisible(false);
-		controls.add(new JLabel("Improved Banking"));
-		controls.add(new JLabel("<html>Saved per character and RuneLite profile.</html>"));
+		controls.add(SidebarStyle.title("IMPROVED BANKING"));
 		status = new JLabel("Open your bank to begin.");
-		status.setPreferredSize(new Dimension(210, 48));
+		status.setToolTipText("Saved per character and RuneLite profile.");
 		controls.add(status);
 		layoutPicker = new JComboBox<>();
 		layoutPicker.setRenderer(PlainText.renderer());
@@ -54,14 +58,12 @@ final class BankSidebar extends PluginPanel
 		redo.addActionListener(e -> actions.restoreHistory(true));
 		historyActions.add(undo);
 		historyActions.add(redo);
-		controls.add(historyActions);
-		JButton layoutControls = new JButton("Customize bank view");
-		layoutControls.addActionListener(e -> BankLayoutSettings.open(this, actions.config, actions.configs,
-				actions::isActive, actions::setStatus));
-		toolsPanel.add(new JLabel("Bank tools"));
-		toolsPanel.add(layoutControls);
-		addButton(toolsPanel, "Stored potions…", () -> actions.potionPanel.open(this));
-		toolsPanel.add(new JLabel("<html>Alt-drag bank buttons to arrange them.</html>"));
+		toolsPanel.add(historyActions);
+		JPanel potions = SidebarStyle.column();
+		JPanel potionView = SidebarStyle.section(potions, "Potion storage", true);
+		settings.toggle(potionView, "moveStoredPotions", "Rearrange stored potions", actions.config::moveStoredPotions)
+				.setToolTipText("Drag potion rows within their section. Potion Storage Customizer retains control while enabled.");
+		addButton(potionView, "Bank tabs and searches…", () -> actions.potionPanel.open(this));
 		JButton resetButtons = new JButton("Reset bank buttons");
 		resetButtons.addActionListener(e ->
 		{
@@ -86,6 +88,7 @@ final class BankSidebar extends PluginPanel
 		customPanel.add(snap);
 		viewLabel = new JLabel("All bank items");
 		viewsPanel.add(viewLabel);
+		addButton(viewsPanel, "Browse activities…", () -> actions.browseCatalogue(""));
 		addViewButton = addButton(viewsPanel, "Add to Legend", actions::addViewToLegend);
 		clearViewButton = addButton(viewsPanel, "Clear bank filter", actions::clearBankView);
 		reviewItemsButton = addButton(viewsPanel, "Item uses and reasons…", actions::reviewItemUses);
@@ -172,11 +175,22 @@ final class BankSidebar extends PluginPanel
 		});
 		addDisclosure(savedViews, "Guide choices…", guidePanel);
 		addDisclosure(viewsPanel, "Saved views…", savedViews);
-		legend.viewControls(viewsPanel);
+		settings.presets(viewsPanel);
+		addDisclosure(toolsPanel, "Draw and edit markers", customPanel);
 		JTabbedPane tabs = new JTabbedPane();
-		tabs.addTab("Legend", legend);
-		tabs.addTab("Custom", customPanel);
-		tabs.addTab("Tools", toolsPanel);
+		SidebarStyle.control(controls);
+		controls.setBackground(SidebarStyle.BACKGROUND);
+		controls.getComponent(0).setFont(SidebarStyle.FONT.deriveFont(Font.BOLD, 13));
+		SidebarStyle.control(viewsPanel);
+		SidebarStyle.control(toolsPanel);
+		SidebarStyle.control(potions);
+		tabs.addTab("View", SidebarStyle.scroll(settings.view()));
+		tabs.addTab("Presets", SidebarStyle.scroll(viewsPanel));
+		tabs.addTab("Potions", SidebarStyle.scroll(potions));
+		tabs.addTab("Markers", legend);
+		tabs.addTab("Tools", SidebarStyle.scroll(toolsPanel));
+		SidebarStyle.tabs(tabs);
+		settings.refresh();
 		tabs.addChangeListener(e ->
 		{
 			actions.clearLegendHover();
@@ -188,6 +202,7 @@ final class BankSidebar extends PluginPanel
 	private static JButton addButton(JPanel panel, String title, Runnable action)
 	{
 		JButton button = new JButton(title);
+		SidebarStyle.control(button);
 		button.addActionListener(e -> action.run());
 		panel.add(button);
 		return button;
@@ -195,16 +210,20 @@ final class BankSidebar extends PluginPanel
 
 	private static void addDisclosure(JPanel parent, String title, JPanel contents)
 	{
-		contents.setVisible(false);
-		JToggleButton toggle = new JToggleButton(title);
-		toggle.addActionListener(e ->
-		{
-			contents.setVisible(toggle.isSelected());
-			parent.revalidate();
-			parent.repaint();
-		});
-		parent.add(toggle);
-		parent.add(contents);
+		SidebarStyle.section(parent, title, contents, false);
+	}
+
+	@Override
+	public void onActivate()
+	{
+		refreshSettings();
+	}
+
+	void refreshSettings()
+	{
+		settings.refresh();
+		revalidate();
+		repaint();
 	}
 
 	void refreshLayouts(java.util.List<String> names, int index, java.util.List<CustomPresets.Preset> templates)

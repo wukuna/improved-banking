@@ -212,11 +212,14 @@ public class WindowMarkersTest
 						if (child instanceof javax.swing.JTabbedPane)
 							tabs = (javax.swing.JTabbedPane) child;
 					assertNotNull(tabs);
-					assertEquals(3, tabs.getTabCount());
-					assertEquals("Legend", tabs.getTitleAt(0));
-					assertEquals("Custom", tabs.getTitleAt(1));
-					assertEquals("Tools", tabs.getTitleAt(2));
-					Container legend = (Container) tabs.getComponentAt(0);
+					assertEquals(5, tabs.getTabCount());
+					assertEquals("View", tabs.getTitleAt(0));
+					assertEquals("Presets", tabs.getTitleAt(1));
+					assertEquals("Potions", tabs.getTitleAt(2));
+					assertEquals("Markers", tabs.getTitleAt(3));
+					assertEquals("Tools", tabs.getTitleAt(4));
+					tabs.setSelectedIndex(3);
+					Container legend = (Container) tabs.getComponentAt(3);
 					legend.setSize(205, 700);
 					layoutTree(legend);
 					layoutTree(legend);
@@ -224,8 +227,11 @@ public class WindowMarkersTest
 					visibleButtons(legend, buttons);
 					var names = buttons.stream().map(javax.swing.JButton::getText)
 							.collect(java.util.stream.Collectors.toList());
-					assertTrue(names.containsAll(
-							java.util.Arrays.asList("Show in bank", "Clear bank filter", "Add to Legend")));
+					assertTrue(names.contains("Show in bank"));
+					java.util.List<javax.swing.JButton> presetButtons = new java.util.ArrayList<>();
+					visibleButtons((Container) tabs.getComponentAt(1), presetButtons);
+					assertTrue(presetButtons.stream().map(javax.swing.JButton::getText).collect(java.util.stream.Collectors.toList())
+							.containsAll(java.util.Arrays.asList("Browse activities…", "Clear bank filter", "Add to Legend")));
 					assertEquals(1, names.stream().filter("Browse activities…"::equals).count());
 					assertFalse(names.contains("Open saved view"));
 					assertFalse(names.contains("Remove selected groups"));

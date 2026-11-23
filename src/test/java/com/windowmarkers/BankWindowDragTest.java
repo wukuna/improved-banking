@@ -91,9 +91,12 @@ public class BankWindowDragTest
 		var injector = com.google.inject.Guice.createInjector(binder ->
 		{
 			for (Class type : List.of(Client.class, ClientThread.class, WindowMarkersConfig.class,
+					net.runelite.client.config.RuneLiteConfig.class,
 					net.runelite.client.game.ItemManager.class, net.runelite.client.input.MouseManager.class,
 					net.runelite.client.ui.overlay.OverlayManager.class, ConfigManager.class,
 					net.runelite.client.plugins.PluginManager.class,
+					net.runelite.client.plugins.banktags.tabs.LayoutManager.class,
+					net.runelite.client.game.chatbox.ChatboxPanelManager.class,
 					net.runelite.client.plugins.banktags.BankTagsService.class))
 				binder.bind(type).toProvider(() -> mock(type));
 			binder.bind(EventBus.class).toInstance(new EventBus());

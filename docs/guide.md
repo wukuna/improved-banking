@@ -12,6 +12,10 @@ The Wiki-based catalogue ships with the plugin; it does not fetch updates during
 
 [Features](#features) · [Getting started](#getting-started) · [Usage](#usage) · [Saved settings](#saved-settings) · [Compatibility](#compatibility) · [Inspiration and recipe](#inspiration-and-recipe) · [Support](#support) · [License and attribution](#license-and-attribution)
 
+## Side panel
+
+Use **View, Presets, Potions, Markers and Tools** for focused controls. Bank controls apply immediately under **View**. Browse activities and restore hidden sections under **Presets**, and choose stored potions under **Potions**. The worn-equipment hover preview groups attack speed, set effects and additional bonuses beneath gear stats. Overlay colors use RuneLite's background by default, with optional custom background, text and accent colors.
+
 ## Features
 
 - **Searchable Legend:** find activities and saved groups as you type; filter by preset, drag to reorder, and edit groups in one place.
@@ -67,14 +71,6 @@ Select one marker in Legend and choose **Edit label / appearance** to edit its l
 Mini-labels show short category names once per group. Custom groups retain the name you entered, shortened only to fit the available space. Labels first try the group edge, then nearby empty space; item icons stay uncovered. Full names remain in the legend when the bank is too crowded for a label. Under **Labels and highlighting**, settings offer **Bank labels: MINI / FULL / OFF**, **Subtle marker backgrounds**, **Highlight on hover** and **Show category and setup tooltips**. Turn off the tooltip setting to hide group names, category explanations, gear tiers and inventory notes on hover while keeping bank colours, labels and native item actions. Turning off hover highlighting retains click-to-pin. Saved labels and colors are not rewritten by these display options.
 
 ### Search, item lookup and custom presets
-
-Activity views keep each guide method separate, including Kraken DPS and AFK/sustain setups. Equipment ranks follow the source guide's columns; suitable owned alternatives are shown without inventing a guide rank. Fallbacks account for the activity, including required protective shields and defensive setups.
-
-When you do not own a listed equipment choice, the view shows a faded recommendation with any recorded conditions or unmet requirements. These previews have no withdrawal action. Carried and equipped items are also identified separately from banked copies. Two-handed weapons leave the offhand slot empty, and incompatible ammunition is omitted.
-
-Repeated inventory examples use available bank and potion-storage quantities. Click any owned copy to use its normal withdrawal actions, including the selected quantity and right-click options. Excess examples are faded rather than making a single potion appear available in several slots. Tooltips include recorded dose, stock and preparation information. Recommendations are guide examples, not a readiness guarantee; conditions that the plugin cannot verify remain in the guide notes.
-
-Use **×** after a gear setup or alternatives heading to hide that section. Following sections move up, and the chosen gear in other visible setups remains available. **Hidden sections (count)** at the top of the activity view restores selected sections or all of them. These choices persist per RuneLite profile; alternative rows are hidden for the selected activity. Restoring all sections also restores the original preset-position identity, preserving your saved arrangements.
 
 Drag items inside a preset to swap two displayed cells or move an item into an empty space. Each repeated inventory item moves independently. Positions are saved for the current preset, bank width, character and RuneLite profile; your real bank order and other Bank Tag Layouts tabs stay unchanged. **Saved views → Reset preset item positions** restores the generated arrangement. After adding items in the custom-view editor, press **Add selected items**, then **Save changes**; the new items can be dragged in the open preset too.
 
@@ -217,6 +213,8 @@ Potion storage keeps its two-column layout when the bank is resized. Rows and th
 Enable **Potion storage → Rearrange stored potions** to drag potion rows within their Favorites, Potions or Unfinished Potions section. Ordering follows the bank's swap/insert mode and is saved for the current character and profile. Favorite hearts keep their normal action.
 
 Stored potions can supply matching items in Improved Banking's preset views. For normal bank tabs and searches, open **Tools → Stored potions** in the sidebar and choose a **Bank tab** and **Searches** setting for each potion type. Choices apply across its doses; numbered bank tabs must already exist. Open the bank to load the available stock.
+
+Stored potions also appear in matching **Bank Tags** tabs. Right-click a drawn potion for **Edit-tags**, or **Add-tags (storage)** when the same dose also exists in the regular bank. Enter comma-separated tags; append `*` to tag all doses. You can also drag the potion onto a tag tab. Saved tag layouts retain their existing positions and native potion controls, with newly tagged storage potions added after the existing items.
 
 Right-click a potion in storage and choose **Add potion to bank window** to show it in the untabbed bank area and searches. A small chest beside its favorite heart marks an assigned bank tab. **Remove potion from bank window** removes that shortcut and its search inclusion without changing the stored doses. The sidebar allows bank-tab and search visibility to be controlled separately.
 

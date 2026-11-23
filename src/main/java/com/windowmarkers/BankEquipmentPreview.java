@@ -49,9 +49,6 @@ final class BankEquipmentPreview extends Overlay
 		if (mouse == null || !button.getBounds().contains(mouse.getX(), mouse.getY()))
 			return null;
 		ItemContainer equipment = owner.client.getItemContainer(InventoryID.WORN);
-		Rectangle panel = position(button.getBounds(), owner.client.getCanvasWidth(), owner.client.getCanvasHeight());
-		if (panel == null)
-			return null;
 		Item[] worn = equipment == null ? new Item[0] : equipment.getItems();
 		double[] stats = new double[15];
 		boolean complete = true;
@@ -71,18 +68,25 @@ final class BankEquipmentPreview extends Overlay
 		try
 		{
 			g.setFont(FontManager.getRunescapeSmallFont());
-			g.setColor(new Color(25, 28, 27, 248));
+			OverlayColors colors = OverlayColors.from(owner.config, owner.runeLiteConfig);
+			BankEquipmentEffectsView details = new BankEquipmentEffectsView(
+					BankEquipmentDetails.capture(owner.client, owner.itemManager), g.getFontMetrics(), 306);
+			Rectangle panel = position(button.getBounds(), owner.client.getCanvasWidth(), owner.client.getCanvasHeight(),
+					264 + details.height());
+			if (panel == null)
+				return null;
+			g.setColor(colors.background);
 			g.fillRoundRect(panel.x, panel.y, panel.width, panel.height, 8, 8);
-			g.setColor(new Color(151, 149, 122));
+			g.setColor(colors.border);
 			g.drawRoundRect(panel.x, panel.y, panel.width - 1, panel.height - 1, 8, 8);
-			g.setColor(new Color(239, 210, 139));
+			g.setColor(colors.heading);
 			g.drawString("Worn equipment", panel.x + 10, panel.y + 18);
 			for (int[] slot : SLOTS)
 			{
 				int x = panel.x + 10 + slot[1] * 39, y = panel.y + 28 + slot[2] * 36;
-				g.setColor(new Color(45, 49, 46));
+				g.setColor(colors.surface);
 				g.fillRect(x, y, 36, 32);
-				g.setColor(new Color(80, 84, 75));
+				g.setColor(colors.divider);
 				g.drawRect(x, y, 35, 31);
 				Item item = slot[0] < worn.length ? worn[slot[0]] : null;
 				if (item != null && item.getId() >= 0 && item.getQuantity() > 0)
@@ -93,14 +97,14 @@ final class BankEquipmentPreview extends Overlay
 				}
 			}
 			int left = panel.x + 139, attack = panel.x + 225, defence = panel.x + 279;
-			g.setColor(new Color(193, 192, 175));
+			g.setColor(colors.muted);
 			g.drawString("Base gear bonuses", left, panel.y + 37);
 			g.drawString("Attack", attack, panel.y + 55);
 			g.drawString("Defence", defence, panel.y + 55);
 			for (int i = 0; i < 5; i++)
 			{
 				int y = panel.y + 73 + i * 17;
-				g.setColor(new Color(216, 216, 204));
+				g.setColor(colors.text);
 				g.drawString(LABELS[i], left, y);
 				right(g, complete ? value(stats[i], false) : "?", attack + 28, y);
 				right(g, complete ? value(stats[i + 5], false) : "?", defence + 35, y);
@@ -112,10 +116,13 @@ final class BankEquipmentPreview extends Overlay
 				g.drawString(labels[i], left, y);
 				right(g, complete ? value(stats[10 + i], i == 2) : "?", panel.x + panel.width - 12, y);
 			}
-			g.setColor(new Color(181, 184, 167));
+			g.setColor(colors.muted);
 			g.drawString("Gear weight: " + (complete ? String.format(Locale.ROOT, "%.1f kg", stats[14]) : "?"),
 					panel.x + 10, panel.y + 222);
-			g.setColor(new Color(239, 210, 139));
+			g.setColor(colors.divider);
+			g.drawLine(panel.x + 10, panel.y + 231, panel.x + panel.width - 10, panel.y + 231);
+			details.draw(g, new Rectangle(panel.x + 10, panel.y + 238, panel.width - 20, panel.height - 264), colors);
+			g.setColor(colors.heading);
 			g.drawString("Click to open worn equipment", panel.x + 10, panel.y + panel.height - 12);
 		}
 		finally
@@ -127,8 +134,13 @@ final class BankEquipmentPreview extends Overlay
 
 	static Rectangle position(Rectangle button, int canvasWidth, int canvasHeight)
 	{
-		int width = 326, height = 260;
-		if (canvasWidth < width || canvasHeight < height)
+		return position(button, canvasWidth, canvasHeight, 260);
+	}
+
+	static Rectangle position(Rectangle button, int canvasWidth, int canvasHeight, int desiredHeight)
+	{
+		int width = 326, height = Math.min(canvasHeight, Math.max(260, desiredHeight));
+		if (canvasWidth < width || canvasHeight < 260)
 			return null;
 		int x = button.x + button.width + 6, y = button.y;
 		if (x + width > canvasWidth)

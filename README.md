@@ -10,11 +10,14 @@ An example Barrows view. Equipment and inventory sections retain item quantities
 
 To hide the sidebar icon while keeping the plugin running, enable **Hide side panel** in RuneLite’s regular plugin settings. Turn it off there to restore the panel.
 
+## Side panel
+
+Use **View, Presets, Potions, Markers and Tools** for focused controls. Bank controls apply immediately under **View**. Browse activities and restore hidden sections under **Presets**, and choose stored potions under **Potions**. The worn-equipment hover preview groups attack speed, set effects and additional bonuses beneath gear stats. Overlay colors use RuneLite's background by default, with optional custom background, text and accent colors.
+
 ## What you can do
 
 - **Find items:** search categories, activities, item uses and saved groups. Optionally add those matches to the bank’s native search.
-- **Plan an activity:** open equipment and inventory views with guide context, activity-specific owned alternatives and faded recommendations for missing gear. Withdraw from any repeated banked item in an inventory example; missing, carried and equipped previews remain non-clickable.
-- **Choose visible sections:** use × after a setup or alternatives heading to hide that section. Remaining sections move up. Restore selected sections or all of them with **Hidden sections** at the top of the view; choices are remembered per RuneLite profile.
+- **Plan an activity:** open equipment and inventory views with guide context and owned alternatives.
 - **Save a personal view:** copy a preset, edit its items and groups, and drag its displayed items into place, including spare space on the right. Right-click a moved item to return it to its preset position. Your stored bank order stays unchanged.
 - **Mark and label groups:** link markers to items or draw an area, then customize borders, backgrounds and labels.
 - **Customize the bank:** drag to move and resize it, adjust column spacing, and Alt-drag compact controls into the side or bottom racks. Optional switches use compact search in the regular bank or restore the original worn-equipment button position.
@@ -55,6 +58,8 @@ Bank screenshots are saved locally under RuneLite’s `screenshots/<character>/b
 Bank Tags is required for preset views. Bank Tag Layouts can remain enabled; its layouts and Improved Banking’s view positions are separate.
 
 Use **Tools → Stored potions** in the sidebar to choose bank tabs and search visibility per potion. You can also right-click a potion in storage and select **Add potion to bank window**. Potion Storage retains control of normal bank entries while enabled; Potion Storage Customizer retains control of storage-row ordering. Disable the corresponding plugin to use Improved Banking's version of that feature.
+
+Stored potions also appear in matching **Bank Tags** tabs. Right-click a drawn potion and choose **Edit-tags**; if the same potion also exists in the regular bank, **Add-tags (storage)** supplies the missing tagging action. Use comma-separated names and append `*` for all-dose variation tags. Dragging a drawn potion onto a tag tab uses Bank Tags' normal tagging behavior. Saved tag layouts retain their positions and native potion controls; newly tagged storage potions join after the existing items. Withdrawals still follow the selected storage dose and quantity.
 
 **Flexible Bank** and **Bank Screenshot** are declared conflicts because their features overlap the integrated bank layout and capture controls. Existing settings are retained. Inventory Setups remains a separate personal-setup workflow.
 

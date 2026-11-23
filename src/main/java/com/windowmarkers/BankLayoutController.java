@@ -119,6 +119,8 @@ public final class BankLayoutController
 
 	@Inject
 	WindowMarkersConfig config;
+	@Inject
+	net.runelite.client.config.RuneLiteConfig runeLiteConfig;
 
 	@Inject
 	NativeBankSearch nativeSearch;

@@ -65,6 +65,8 @@ final class BankPotionViews
 	@Inject
 	BankSearchView searchView;
 	@Inject
+	BankPotionTags potionTags;
+	@Inject
 	WindowMarkersConfig config;
 	private final Map<Widget, BankPotionStock.Potion> drawn = new IdentityHashMap<>();
 	private final BankPotionPlacement placement = new BankPotionPlacement();
@@ -163,6 +165,10 @@ final class BankPotionViews
 		{
 			defer(changed);
 		}
+		else if ("banktags".equals(event.getGroup()) && event.getKey().startsWith("item_"))
+		{
+			defer(changed);
+		}
 	}
 
 	private void defer(Runnable action)
@@ -243,8 +249,17 @@ final class BankPotionViews
 		if (items == null || items.isHidden() || bank == null)
 			return;
 		boolean preset = searchView.isActive();
-		if (!preset && (externalBank || searchView.bankTags.getActiveBankTag() != null))
+		var tag = searchView.available() ? searchView.bankTags.getActiveBankTag() : null;
+		boolean filtered = tag != null;
+		if (!preset && externalBank)
 			return;
+		if (filtered && !preset && searchView.bankTags.getActiveLayout() != null)
+		{
+			String expected = context();
+			var viewCurrent = searchView.unchangedContext();
+			potionTags.includeInLayout(() -> active && expected.equals(context()) && viewCurrent.getAsBoolean(), changed);
+			return;
+		}
 		boolean searching = client.getVarcIntValue(VarClientID.MESLAYERMODE) == net.runelite.api.vars.InputType.SEARCH
 				.getType();
 		String query = Objects.toString(client.getVarcStrValue(VarClientID.MESLAYERINPUT), "")
@@ -258,9 +273,9 @@ final class BankPotionViews
 		for (BankPotionStock.Potion potion : stock.potions())
 		{
 			int target = settings.bankTab(potion.enumId);
-			if (preset)
+			if (filtered)
 			{
-				if (potion.variants.stream().noneMatch(searchView.bankTags.getActiveBankTag()::contains))
+				if (!BankPotionTags.matches(tag, potion))
 					continue;
 				if (alreadyShown(items, potion.itemId))
 					continue;
@@ -286,15 +301,15 @@ final class BankPotionViews
 			List<Widget> cells = sectionItems(items, selected, bank.size());
 			if (potions == null)
 			{
-				if (!preset && !searching)
+				if (!filtered && !searching)
 					placement.capture(client, selected, cells, drawn, settings);
 				continue;
 			}
-			if (!preset && !searching && selected > 0 && cells.isEmpty())
+			if (!filtered && !searching && selected > 0 && cells.isEmpty())
 				continue;
-			int bottom = preset || searching ? sectionBottom(items, -1)
+			int bottom = filtered || searching ? sectionBottom(items, -1)
 					: cells.stream().mapToInt(cell -> cell.getOriginalY() + 36).max().orElse(0);
-			int filled = preset || searching ? 0 : cells.size() % 8;
+			int filled = filtered || searching ? 0 : cells.size() % 8;
 			int firstRow = bottom - (filled > 0 ? 36 : 0);
 			int freeSlots = filled == 0 ? 0 : 8 - filled;
 			int extraRows = (Math.max(0, potions.size() - freeSlots) + 7) / 8;
@@ -315,7 +330,7 @@ final class BankPotionViews
 				widget.revalidate();
 				cells.add(widget);
 			}
-			if (!preset && !searching)
+			if (!filtered && !searching)
 				placement.capture(client, selected, cells, drawn, settings);
 		}
 		if (!groups.isEmpty())
@@ -457,7 +472,17 @@ final class BankPotionViews
 		Widget source = menuSource.apply(parent.getChild(menu.getParam0()));
 		BankPotionStock.Potion potion = drawn.get(source);
 		if (potion != null)
+		{
 			clicks.put(menu, new Click(parent, source, potion, context()));
+			if (potionTags != null)
+			{
+				String expected = context();
+				Widget items = parent;
+				potionTags.addMenu(menu, potion, () -> active && expected.equals(context()) && parent == items
+						&& client.getWidget(InterfaceID.Bankmain.ITEMS) == items && !items.isHidden()
+						&& items.getChild(source.getIndex()) == source && !source.isSelfHidden() && validSource(source), changed);
+			}
+		}
 	}
 
 	private void addStorageMenuEntry(MenuEntry entry)

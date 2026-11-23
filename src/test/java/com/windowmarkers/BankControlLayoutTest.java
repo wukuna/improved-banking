@@ -174,6 +174,7 @@ public class BankControlLayoutTest
 			controller.client = mock(Client.class);
 			controller.clientThread = mock(ClientThread.class);
 			controller.eventBus = bus;
+			controller.runeLiteConfig = new net.runelite.client.config.RuneLiteConfig() {};
 			controller.config = mock(WindowMarkersConfig.class);
 			when(controller.config.bankLayoutEnabled()).thenReturn(true);
 			when(controller.config.customBankControls()).thenReturn(true);
