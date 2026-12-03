@@ -46,9 +46,9 @@ final class BankPotionIndicators extends Overlay
 				int index = potion.index * 5;
 				Widget row = items.getChild(index), icon = items.getChild(index + 1), heart = items.getChild(index + 4);
 				if (row == null || row.isHidden() || icon == null || !potion.variants.contains(icon.getItemId())
-						|| heart == null || heart.isHidden())
+						|| heart == null)
 					continue;
-				Rectangle bounds = heart.getBounds();
+				Rectangle bounds = BankWidgetGeometry.bounds(heart);
 				if (bounds.width > 0 && bounds.height > 0)
 					g.drawImage(CHEST, bounds.x - CHEST.getWidth() - 2,
 							bounds.y + (bounds.height - CHEST.getHeight()) / 2, null);

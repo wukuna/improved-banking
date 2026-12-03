@@ -216,7 +216,7 @@ Stored potions can supply matching items in Improved Banking's preset views. For
 
 Stored potions also appear in matching **Bank Tags** tabs. Right-click a drawn potion for **Edit-tags**, or **Add-tags (storage)** when the same dose also exists in the regular bank. Enter comma-separated tags; append `*` to tag all doses. You can also drag the potion onto a tag tab. Saved tag layouts retain their existing positions and native potion controls, with newly tagged storage potions added after the existing items.
 
-Right-click a potion in storage and choose **Add potion to bank window** to show it in the untabbed bank area and searches. A small chest beside its favorite heart marks an assigned bank tab. **Remove potion from bank window** removes that shortcut and its search inclusion without changing the stored doses. The sidebar allows bank-tab and search visibility to be controlled separately.
+Right-click a potion in storage and choose **Add potion to bank window** to show it in the untabbed bank area and searches. A small chest beside the favorite-heart position marks an assigned bank tab, including potions that are not favorites. **Remove potion from bank window** removes that shortcut and its search inclusion without changing the stored doses. The sidebar allows bank-tab and search visibility to be controlled separately.
 
 Drag an added potion among ordinary bank items to position it. Neighboring items shift through adjacent slots rather than falling to the bottom of the bank. These mixed potion/item positions are a displayed layout; they do not reorder the server's bank contents or change deposit behavior. Ordinary item-to-item drags keep native behavior. Withdrawing a stored potion retains the selected native withdrawal action and quantity.
 
