@@ -19,6 +19,7 @@ import net.runelite.api.events.ClientTick;
 import net.runelite.api.events.GameStateChanged;
 import net.runelite.api.events.MenuOptionClicked;
 import net.runelite.api.events.MenuEntryAdded;
+import net.runelite.api.events.MenuOpened;
 import net.runelite.api.events.ScriptPreFired;
 import net.runelite.api.events.VarbitChanged;
 import net.runelite.api.events.WidgetClosed;
@@ -483,6 +484,15 @@ final class BankPotionViews
 						&& items.getChild(source.getIndex()) == source && !source.isSelfHidden() && validSource(source), changed);
 			}
 		}
+	}
+
+	@Subscribe
+	public void onMenuOpened(MenuOpened event)
+	{
+		if (!active)
+			return;
+		String expected = context();
+		potionTags.repairRemovalMenus(event.getMenuEntries(), () -> active && expected.equals(context()), changed);
 	}
 
 	private void addStorageMenuEntry(MenuEntry entry)

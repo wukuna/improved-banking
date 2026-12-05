@@ -9,6 +9,8 @@ import javax.inject.Inject;
 import javax.inject.Singleton;
 import net.runelite.api.MenuAction;
 import net.runelite.api.MenuEntry;
+import net.runelite.api.gameval.InterfaceID;
+import net.runelite.api.gameval.InventoryID;
 import net.runelite.client.callback.ClientThread;
 import net.runelite.client.game.chatbox.ChatboxPanelManager;
 import net.runelite.client.plugins.banktags.BankTag;
@@ -115,6 +117,55 @@ final class BankPotionTags
 								rebuild.run();
 							})).build();
 				});
+	}
+
+	void repairRemovalMenus(MenuEntry[] entries, BooleanSupplier current, Runnable rebuild)
+	{
+		Layout layout = search.bankTags.getActiveLayout();
+		var items = search.client.getWidget(InterfaceID.Bankmain.ITEMS);
+		var bank = search.client.getItemContainer(InventoryID.BANK);
+		if (layout == null || items == null || items.isHidden() || bank == null || !editable())
+			return;
+		String tag = search.bankTags.getActiveTag();
+		var viewCurrent = search.unchangedContext();
+		for (MenuEntry entry : entries)
+		{
+			if (entry.getParam1() != InterfaceID.Bankmain.ITEMS
+					|| entry.getType() != MenuAction.RUNELITE && entry.getType() != MenuAction.RUNELITE_LOW_PRIORITY
+					|| !"Remove-layout".equals(entry.getOption()) && !"Remove-tag".equals(entry.getOption())
+							&& !("Remove-tag (" + tag + ")").equals(entry.getOption()))
+				continue;
+			int slot = entry.getParam0();
+			int savedItem = layout.getItemAtPos(slot);
+			var widget = items.getChild(slot);
+			if (widget == null || widget.isSelfHidden() || widget.getItemQuantity() <= 0
+					|| bank.count(widget.getItemId()) > 0)
+				continue;
+			var potion = stock.potions().stream().filter(p -> p.itemId == widget.getItemId()
+					&& p.variants.contains(savedItem)).findFirst().orElse(null);
+			if (potion == null)
+				continue;
+			boolean removeSlot = "Remove-layout".equals(entry.getOption()) || layout.count(savedItem) > 1;
+			if (removeSlot)
+				entry.setOption("Remove-layout");
+			entry.onClick(clicked ->
+			{
+				if (!current.getAsBoolean() || !viewCurrent.getAsBoolean() || !editable()
+						|| search.bankTags.getActiveLayout() != layout || layout.getItemAtPos(slot) != savedItem
+						|| search.client.getWidget(InterfaceID.Bankmain.ITEMS) != items || items.getChild(slot) != widget)
+					return;
+				if (removeSlot)
+					layout.removeItemAtPos(slot);
+				else
+					for (int id : potion.variants)
+					{
+						layout.removeItem(id);
+						search.tags.removeTag(id, tag);
+					}
+				layouts.saveLayout(layout);
+				rebuild.run();
+			});
+		}
 	}
 
 	void addTags(int itemId, List<String> names)
