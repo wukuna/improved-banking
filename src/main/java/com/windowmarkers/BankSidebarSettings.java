@@ -44,6 +44,10 @@ final class BankSidebarSettings
 		toggle(window, "compactBankSearch", "Compact search button", config::compactBankSearch);
 		JPanel equipment = SidebarStyle.section(page, "Worn equipment", true);
 		toggle(equipment, "bankEquipmentPreview", "Hover preview", config::bankEquipmentPreview);
+		JPanel previewSize = SidebarStyle.column();
+		equipment.add(previewSize);
+		number(previewSize, "bankEquipmentPreviewScale", "Preview size (%)", config::bankEquipmentPreviewScale, 50, 200);
+		updates.add(() -> previewSize.setVisible(config.bankEquipmentPreview()));
 		toggle(equipment, "restoreOriginalWornEquipmentButton", "Use original button position", config::restoreOriginalWornEquipmentButton);
 		JPanel strips = SidebarStyle.section(page, "Button strips", false);
 		toggle(strips, "bankActionTagSpace", "Share Bank Tags strip", config::bankActionTagSpace);

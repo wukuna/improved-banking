@@ -25,6 +25,7 @@ public class BankEquipmentPreviewTest
 		BankLayoutController c = f.controller;
 		c.itemManager = mock(ItemManager.class);
 		when(c.config.bankEquipmentPreview()).thenReturn(true);
+		when(c.config.bankEquipmentPreviewScale()).thenReturn(100);
 		Widget view = mock(Widget.class);
 		when(view.getBounds()).thenReturn(new Rectangle(10, 10, 30, 30));
 		when(c.client.getWidget(InterfaceID.Bankmain.WORNITEMS_BUTTON)).thenReturn(view);
@@ -42,7 +43,10 @@ public class BankEquipmentPreviewTest
 			c.equipmentPreview.render(graphics);
 			verifyNoInteractions(c.itemManager);
 			when(c.client.getMouseCanvasPosition()).thenReturn(new Point(20, 20));
+			java.awt.geom.AffineTransform transform = graphics.getTransform();
+			when(c.config.bankEquipmentPreviewScale()).thenReturn(150);
 			c.equipmentPreview.render(graphics);
+			assertEquals(transform, graphics.getTransform());
 			verify(c.itemManager).getItemStats(4151);
 			verify(view, never()).setOnOpListener(any(Object[].class));
 			verify(view, never()).setAction(anyInt(), anyString());
@@ -75,6 +79,7 @@ public class BankEquipmentPreviewTest
 		BankLayoutController c = f.controller;
 		c.itemManager = mock(ItemManager.class);
 		when(c.config.bankEquipmentPreview()).thenReturn(true);
+		when(c.config.bankEquipmentPreviewScale()).thenReturn(100);
 		Widget button = f.add(InterfaceID.Bankmain.WORNITEMS_BUTTON, f.root, 10, 10, 30, 30, 0, 0, 0, 0).widget;
 		when(c.client.getCanvasWidth()).thenReturn(800);
 		when(c.client.getCanvasHeight()).thenReturn(600);
@@ -89,7 +94,7 @@ public class BankEquipmentPreviewTest
 		{
 			graphics.dispose();
 		}
-		Rectangle panel = BankEquipmentPreview.position(BankWidgetGeometry.bounds(button), 800, 600);
+		Rectangle panel = BankEquipmentPreview.position(BankWidgetGeometry.bounds(button), 800, 600, 260, 1);
 		assertTrue((image.getRGB(panel.x + panel.width / 2, panel.y + panel.height / 2) >>> 24) != 0);
 		verifyNoInteractions(c.itemManager);
 	}
@@ -108,23 +113,43 @@ public class BankEquipmentPreviewTest
 	}
 
 	@Test
-	public void previewStaysOnCanvasAtEveryBankEdge()
+	public void previewSizeDefaultsToOriginalAndHonorsTheSelectedPercentage()
 	{
-		for (Rectangle button : new Rectangle[] { new Rectangle(0, 0, 30, 30), new Rectangle(730, 470, 30, 30),
-				new Rectangle(340, 220, 30, 30) })
-			assertTrue(new Rectangle(0, 0, 765, 504).contains(BankEquipmentPreview.position(button, 765, 504)));
-		assertNull(BankEquipmentPreview.position(new Rectangle(), 200, 100));
+		assertEquals(100, new WindowMarkersConfig() { }.bankEquipmentPreviewScale());
+		for (int percent : new int[] { 50, 100, 150, 200 })
+			assertEquals(percent / 100.0, BankEquipmentPreview.previewScale(percent, 2000, 1500, 400), 0);
+		assertEquals(1, BankEquipmentPreview.previewScale(0, 2000, 1500, 400), 0);
+		assertEquals(.5, BankEquipmentPreview.previewScale(1, 2000, 1500, 400), 0);
+		assertEquals(2, BankEquipmentPreview.previewScale(300, 2000, 1500, 400), 0);
+		assertEquals(0, BankEquipmentPreview.previewScale(100, 0, 0, 400), 0);
 	}
 
 	@Test
-	public void effectsExpandThePreviewAndStayInsideSmallCanvases()
+	public void scaledPreviewStaysOnCanvasAtEveryBankEdge()
 	{
-		Rectangle button = new Rectangle(730, 470, 30, 30);
-		assertEquals(416, BankEquipmentPreview.position(button, 765, 504, 416).height);
-		Rectangle full = BankEquipmentPreview.position(button, 765, 504, 1000);
-		assertEquals(504, full.height);
-		assertTrue(new Rectangle(0, 0, 765, 504).contains(full));
-		assertNull(BankEquipmentPreview.position(button, 765, 200, 1000));
+		for (int percent : new int[] { 50, 100, 150, 200 })
+			for (int height : new int[] { 400, 1000 })
+				for (Rectangle button : new Rectangle[] { new Rectangle(0, 0, 30, 30),
+						new Rectangle(730, 470, 30, 30), new Rectangle(340, 220, 30, 30) })
+				{
+					double scale = BankEquipmentPreview.previewScale(percent, 765, 504, height);
+					Rectangle preview = BankEquipmentPreview.position(button, 765, 504, height, scale);
+					assertTrue(new Rectangle(0, 0, 765, 504).contains(preview));
+					assertEquals(326 * scale, preview.width, 1);
+					assertEquals(height * scale, preview.height, 1);
+				}
 	}
 
+	@Test
+	public void longEffectsShrinkWithTheGearInsteadOfClippingAtTheCanvasEdge()
+	{
+		Rectangle button = new Rectangle(730, 470, 30, 30);
+		double scale = BankEquipmentPreview.previewScale(200, 765, 504, 1000);
+		assertEquals(.504, scale, .0001);
+		Rectangle preview = BankEquipmentPreview.position(button, 765, 504, 1000, scale);
+		assertEquals(504, preview.height);
+		assertEquals(165, preview.width);
+		assertTrue(new Rectangle(0, 0, 765, 504).contains(preview));
+		assertEquals(.2, BankEquipmentPreview.previewScale(100, 200, 200, 1000), .0001);
+	}
 }

@@ -40,6 +40,38 @@ public class BankSidebarSettingsTest
 	}
 
 	@Test
+	public void previewSizeRefreshPreservesSettingsAndOnlyAnEditWritesTheSize() throws Exception
+	{
+		SwingUtilities.invokeAndWait(() ->
+		{
+			WindowMarkersPlugin actions = mock(WindowMarkersPlugin.class);
+			actions.config = mock(WindowMarkersConfig.class, CALLS_REAL_METHODS);
+			actions.configs = mock(ConfigManager.class);
+			when(actions.isActive()).thenReturn(true);
+			BankSidebarSettings settings = new BankSidebarSettings(actions);
+			JPanel view = settings.view();
+			JSpinner size = (JSpinner) find(view, "bankEquipmentPreviewScale");
+			settings.refresh();
+			assertEquals(100, size.getValue());
+			assertFalse(size.getParent().getParent().isVisible());
+			when(actions.config.bankEquipmentPreview()).thenReturn(true);
+			when(actions.config.bankEquipmentPreviewScale()).thenReturn(75);
+			settings.refresh();
+			assertTrue(size.getParent().getParent().isVisible());
+			assertEquals(75, size.getValue());
+			verifyNoInteractions(actions.configs);
+			size.setValue(150);
+			verify(actions.configs).setConfiguration("windowmarkers", "bankEquipmentPreviewScale", 150);
+			verifyNoMoreInteractions(actions.configs);
+			clearInvocations(actions.configs);
+			when(actions.config.bankEquipmentPreviewScale()).thenReturn(200);
+			settings.refresh();
+			assertEquals(200, size.getValue());
+			verifyNoInteractions(actions.configs);
+		});
+	}
+
+	@Test
 	public void featureTabsFitAndPreserveBankTools() throws Exception
 	{
 		SwingUtilities.invokeAndWait(() ->
@@ -48,7 +80,11 @@ public class BankSidebarSettingsTest
 			{
 				UIManager.setLookAndFeel(new net.runelite.client.ui.laf.RuneLiteLAF());
 				WindowMarkersPlugin actions = mock(WindowMarkersPlugin.class);
-				actions.config = new WindowMarkersConfig() {};
+				actions.config = new WindowMarkersConfig()
+				{
+					@Override
+					public boolean bankEquipmentPreview() { return true; }
+				};
 				actions.configs = mock(ConfigManager.class);
 				MarkerLegend legend = new MarkerLegend(m -> {}, m -> {});
 				BankSidebar panel = new BankSidebar(actions, legend);

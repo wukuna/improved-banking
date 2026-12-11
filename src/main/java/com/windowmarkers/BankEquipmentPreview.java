@@ -71,10 +71,15 @@ final class BankEquipmentPreview extends Overlay
 			OverlayColors colors = OverlayColors.from(owner.config, owner.runeLiteConfig);
 			BankEquipmentEffectsView details = new BankEquipmentEffectsView(
 					BankEquipmentDetails.capture(owner.client, owner.itemManager), g.getFontMetrics(), 306);
-			Rectangle panel = position(button.getBounds(), owner.client.getCanvasWidth(), owner.client.getCanvasHeight(),
-					264 + details.height());
-			if (panel == null)
+			int height = 264 + details.height();
+			double scale = previewScale(owner.config.bankEquipmentPreviewScale(), owner.client.getCanvasWidth(),
+					owner.client.getCanvasHeight(), height);
+			if (scale <= 0)
 				return null;
+			Rectangle bounds = position(button.getBounds(), owner.client.getCanvasWidth(), owner.client.getCanvasHeight(), height, scale);
+			g.translate(bounds.x, bounds.y);
+			g.scale(scale, scale);
+			Rectangle panel = new Rectangle(0, 0, 326, height);
 			g.setColor(colors.background);
 			g.fillRoundRect(panel.x, panel.y, panel.width, panel.height, 8, 8);
 			g.setColor(colors.border);
@@ -132,21 +137,23 @@ final class BankEquipmentPreview extends Overlay
 		return null;
 	}
 
-	static Rectangle position(Rectangle button, int canvasWidth, int canvasHeight)
+	static double previewScale(int percent, int canvasWidth, int canvasHeight, int height)
 	{
-		return position(button, canvasWidth, canvasHeight, 260);
+		if (canvasWidth <= 0 || canvasHeight <= 0 || height <= 0)
+			return 0;
+		double requested = Math.max(50, Math.min(200, percent <= 0 ? 100 : percent)) / 100.0;
+		return Math.min(requested, Math.min(canvasWidth / 326.0, canvasHeight / (double) height));
 	}
 
-	static Rectangle position(Rectangle button, int canvasWidth, int canvasHeight, int desiredHeight)
+	static Rectangle position(Rectangle button, int canvasWidth, int canvasHeight, int height, double scale)
 	{
-		int width = 326, height = Math.min(canvasHeight, Math.max(260, desiredHeight));
-		if (canvasWidth < width || canvasHeight < 260)
-			return null;
-		int x = button.x + button.width + 6, y = button.y;
+		int width = Math.min(canvasWidth, (int) Math.ceil(326 * scale));
+		int scaledHeight = Math.min(canvasHeight, (int) Math.ceil(height * scale));
+		int x = button.x + button.width + 6;
 		if (x + width > canvasWidth)
 			x = button.x - width - 6;
 		return new Rectangle(Math.max(0, Math.min(canvasWidth - width, x)),
-				Math.max(0, Math.min(canvasHeight - height, y)), width, height);
+				Math.max(0, Math.min(canvasHeight - scaledHeight, button.y)), width, scaledHeight);
 	}
 
 	static void add(double[] totals, ItemEquipmentStats s)

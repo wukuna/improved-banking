@@ -358,6 +358,13 @@ public interface WindowMarkersConfig extends Config
 		return false;
 	}
 
+	@net.runelite.client.config.Range(min = 50, max = 200)
+	@ConfigItem(section = bankLayout, keyName = "bankEquipmentPreviewScale", name = "Worn equipment preview size (%)", description = "Scale the hover preview, including gear, text and effects. It fits within the game window. 100% keeps the original size.", position = 27)
+	default int bankEquipmentPreviewScale()
+	{
+		return 100;
+	}
+
 	@ConfigItem(keyName = "bankActionLayout", name = "Action bar arrangement", description = "Saved positions of bank action controls.", hidden = true)
 	default String bankActionLayout()
 	{

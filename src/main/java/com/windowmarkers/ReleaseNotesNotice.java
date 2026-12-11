@@ -18,12 +18,12 @@ import net.runelite.client.events.ProfileChanged;
 @Singleton
 final class ReleaseNotesNotice
 {
-	static final String RELEASE = "2026-11-23-sidebar-and-previews";
+	static final String RELEASE = "2026-12-11-preview-size";
 	static final String SEEN_KEY = "releaseNotesShown";
 	private static final String[] UPDATES = {
-			"Find controls under View, Presets, Potions, Markers and Tools; changes apply immediately.",
-			"Worn-equipment previews now show grouped attack speed, set effects and additional bonuses.",
-			"Use RuneLite overlay backgrounds or customize background, text and accents." };
+			"Resize the worn-equipment hover preview under View > Worn equipment.",
+			"Preview size ranges from 50% to 200% and fits within the game window.",
+			"Existing previews stay at 100% unless you change their size." };
 
 	@Inject
 	private Client client;
