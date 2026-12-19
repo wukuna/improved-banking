@@ -60,11 +60,14 @@ public class BankPotionLayoutTest
 		net.runelite.api.Client client = mock(net.runelite.api.Client.class);
 		when(client.getMouseCanvasPosition()).thenReturn(new net.runelite.api.Point(220, 45));
 		f.layout.enableMovement(client, views);
+		verify(f.parts.get(0).widget).setDragDeadZone(5);
+
 		org.mockito.ArgumentCaptor<Object[]> listenerCapture = org.mockito.ArgumentCaptor.forClass(Object[].class);
 		verify(f.parts.get(0).widget).setOnDragCompleteListener(listenerCapture.capture());
 		Object[] listener = listenerCapture.getValue();
 		net.runelite.api.widgets.JavaScriptCallback drag = (net.runelite.api.widgets.JavaScriptCallback) listener[0];
 		drag.run(mock(net.runelite.api.ScriptEvent.class));
+		verify(f.parts.get(0).widget, atLeastOnce()).revalidate();
 		f.assertRow(0, 205, 36, 204);
 		f.assertRow(1, 0, 36, 204);
 		verify(views.settings.configs).setRSProfileConfiguration("windowmarkers", "storedPotion.order.1", "1001,1000");

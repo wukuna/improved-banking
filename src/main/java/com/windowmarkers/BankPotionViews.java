@@ -189,7 +189,30 @@ final class BankPotionViews
 		if (active && client.getGameState() == GameState.LOGGED_IN && bank != null && !bank.isHidden()
 				&& stock.refresh())
 		{
-			changed.run();
+			if (stock.contentsChanged())
+				changed.run();
+			else
+				refreshQuantities();
+		}
+	}
+
+	void refreshQuantities()
+	{
+		if (drawn.isEmpty() || parent == null || parent != client.getWidget(InterfaceID.Bankmain.ITEMS))
+			return;
+		Map<Integer, BankPotionStock.Potion> current = new java.util.HashMap<>();
+		for (var potion : stock.potions())
+			current.put(potion.enumId, potion);
+		for (Widget child : parent.getDynamicChildren())
+		{
+			if (child == null)
+				continue;
+			var previous = drawn.get(menuSource.apply(child));
+			if (previous == null)
+				continue;
+			var potion = current.get(previous.enumId);
+			if (potion != null && child.getItemId() == potion.itemId && child.getItemQuantity() != potion.quantity)
+				child.setItemQuantity(potion.quantity);
 		}
 	}
 
@@ -252,7 +275,7 @@ final class BankPotionViews
 		boolean preset = searchView.isActive();
 		var tag = searchView.available() ? searchView.bankTags.getActiveBankTag() : null;
 		boolean filtered = tag != null;
-		if (!preset && externalBank)
+		if (!preset && (externalBank || filtered && !BankPotionTags.editable(searchView)))
 			return;
 		if (filtered && !preset && searchView.bankTags.getActiveLayout() != null)
 		{
@@ -276,7 +299,7 @@ final class BankPotionViews
 			int target = settings.bankTab(potion.enumId);
 			if (filtered)
 			{
-				if (!BankPotionTags.matches(tag, potion))
+				if ((!preset && target < 0) || !BankPotionTags.matches(tag, potion))
 					continue;
 				if (alreadyShown(items, potion.itemId))
 					continue;
@@ -299,6 +322,9 @@ final class BankPotionViews
 		for (int selected = 0; selected < 10; selected++)
 		{
 			List<BankPotionStock.Potion> potions = groups.get(selected);
+			if (potions == null && (filtered || searching || tab != 0 && tab != selected
+					|| groups.isEmpty() && !BankPotionItemOrder.hasOrder(settings, selected)))
+				continue;
 			List<Widget> cells = sectionItems(items, selected, bank.size());
 			if (potions == null)
 			{
@@ -454,7 +480,7 @@ final class BankPotionViews
 			return stock.potions().stream().anyMatch(p -> p.itemId == source.getItemId() && p.quantity > 0);
 		}
 		return stock.potions().stream()
-				.anyMatch(p -> p.enumId == original.enumId && p.itemId == original.itemId && p.quantity > 0);
+				.anyMatch(p -> p.enumId == original.enumId && p.index == original.index && p.itemId == original.itemId && p.quantity > 0);
 	}
 
 	void setMenuSource(java.util.function.Function<Widget, Widget> source)
@@ -549,20 +575,25 @@ final class BankPotionViews
 						&& current.index == potion.index && current.quantity > 0);
 	}
 
-	@Subscribe(priority = 10)
+	@Subscribe(priority = 30)
 	public void onMenuOptionClicked(MenuOptionClicked event)
 	{
 		if (event.isConsumed() || event.getParam1() != InterfaceID.Bankmain.ITEMS
 				|| event.getMenuAction() != MenuAction.CC_OP && event.getMenuAction() != MenuAction.CC_OP_LOW_PRIORITY)
 			return;
 		Click click = clicks.get(event.getMenuEntry());
-		if (click == null)
+		Widget cell = parent == null ? null : parent.getChild(event.getParam0());
+		Widget source = cell == null ? null : menuSource.apply(cell);
+		BankPotionStock.Potion potion = drawn.get(source);
+		if (click == null && potion == null)
 			return;
-		Widget source = click.source;
-		BankPotionStock.Potion potion = click.potion;
-		if (!Objects.equals(click.context, context()) || parent != click.parent
-				|| client.getWidget(InterfaceID.Bankmain.ITEMS) != parent
-				|| parent.getChild(event.getParam0()) != source || source.isSelfHidden() || !validSource(source)
+		boolean matches = click != null
+			? Objects.equals(click.context, context()) && parent == click.parent && source == click.source
+				&& potion == click.potion
+			: event.getItemId() == potion.itemId && event.getMenuEntry().getWidget() == cell;
+		if (!matches || potion == null || client.getWidget(InterfaceID.Bankmain.ITEMS) != parent
+				|| parent.isHidden() || cell.isSelfHidden() || cell.getItemId() != potion.itemId
+				|| source.isSelfHidden() || !validSource(source)
 				|| event.getItemId() > 0 && event.getItemId() != potion.itemId || event.getId() < 1
 				|| event.getId() > 8)
 		{
@@ -609,7 +640,7 @@ final class BankPotionViews
 	private void clearWidgets()
 	{
 		placement.clear();
-		if (parent != null && parent.getChildren() != null)
+		if (!drawn.isEmpty() && parent != null && parent.getChildren() != null)
 		{
 			Widget[] children = parent.getChildren().clone();
 			int size = children.length;

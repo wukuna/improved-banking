@@ -17,6 +17,8 @@ final class BankPotionSettings
 	int bankTab(int potion)
 	{
 		String value = configs.getRSProfileConfiguration("windowmarkers", PREFIX + potion + ".tab");
+		if (value == null || value.isEmpty())
+			return -1;
 		try
 		{
 			int tab = Integer.parseInt(value);
@@ -36,6 +38,8 @@ final class BankPotionSettings
 	int bankPosition(int potion)
 	{
 		String value = configs.getRSProfileConfiguration("windowmarkers", PREFIX + potion + ".position");
+		if (value == null || value.isEmpty())
+			return -1;
 		try
 		{
 			int position = Integer.parseInt(value);

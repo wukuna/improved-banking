@@ -55,6 +55,69 @@ public class BankPotionViewsTest
 	}
 
 	@Test
+	public void allRepeatedSlotsWithdrawDirectlyEvenWithNewMenuEntries()
+	{
+		Fixture f = new Fixture();
+		f.preset();
+		f.views.append();
+		Widget potion = f.items.children.get(1);
+		SetupInventoryWidgets copies = new SetupInventoryWidgets();
+		f.views.setMenuSource(copies::source);
+		for (int index = 2; index < 6; index++)
+		{
+			Widget cell = copies.add(f.items.widget, potion, 104, mock(net.runelite.client.game.ItemManager.class));
+			MenuEntry menu = f.menu(cell, index);
+			f.views.onMenuEntryAdded(new MenuEntryAdded(menu));
+			if (index % 2 == 0)
+				menu = f.menu(cell, index);
+			MenuOptionClicked click = new MenuOptionClicked(menu);
+			f.views.onMenuOptionClicked(click);
+			assertFalse(click.isConsumed());
+			verify(menu).setParam1(InterfaceID.Bankmain.POTIONSTORE_ITEMS);
+			verify(menu).setParam0(15);
+			verify(menu, never()).setIdentifier(anyInt());
+		}
+		stock(f.views.stock, Collections.singletonList(
+			new BankPotionStock.Potion(1000, 3, 104, 16, false, Arrays.asList(101, 102, 103, 104))));
+		f.views.refreshQuantities();
+		for (int index = 1; index < 6; index++)
+			assertEquals(16, f.items.children.get(index).getItemQuantity());
+	}
+
+	@Test
+	public void alternatingWithdrawalsKeepTheSecondClickWhileCountsChange()
+	{
+		Fixture f = new Fixture();
+		when(f.views.configs.getRSProfileConfiguration(eq("windowmarkers"), endsWith(".tab"))).thenReturn("0");
+		ItemComposition definition = f.views.client.getItemDefinition(104);
+		when(f.views.client.getItemDefinition(204)).thenReturn(definition);
+		var first = f.views.stock.potions().get(0);
+		var second = new BankPotionStock.Potion(1001, 5, 204, 6, false, Collections.singletonList(204));
+		stock(f.views.stock, Arrays.asList(first, second));
+		f.views.append();
+		Widget a = f.items.children.get(1);
+		Widget b = f.items.children.get(2);
+		MenuEntry menu = f.menu(b, 2);
+		when(menu.getItemId()).thenReturn(204);
+		f.views.onMenuEntryAdded(new MenuEntryAdded(menu));
+		stock(f.views.stock, Arrays.asList(new BankPotionStock.Potion(1000, 3, 104, 19, false, first.variants), second));
+		f.views.refreshQuantities();
+		assertSame(a, f.items.children.get(1));
+		assertEquals(19, a.getItemQuantity());
+		assertEquals(6, b.getItemQuantity());
+		MenuOptionClicked click = new MenuOptionClicked(menu);
+		f.views.onMenuOptionClicked(click);
+		assertFalse(click.isConsumed());
+		verify(menu).setParam0(25);
+		verify(menu).setParam1(InterfaceID.Bankmain.POTIONSTORE_ITEMS);
+		MenuEntry stale = f.menu(a, 2);
+		MenuOptionClicked wrong = new MenuOptionClicked(stale);
+		f.views.onMenuOptionClicked(wrong);
+		assertTrue(wrong.isConsumed());
+		verify(stale, never()).setParam1(anyInt());
+	}
+
+	@Test
 	public void storedBankEntriesHaveNativeDragThresholdsAndSavedPositions()
 	{
 		Fixture f = new Fixture();

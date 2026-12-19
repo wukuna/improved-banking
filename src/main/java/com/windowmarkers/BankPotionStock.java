@@ -43,6 +43,12 @@ final class BankPotionStock
 	private List<Potion> potions = Collections.emptyList();
 	private final Set<Integer> triggers = new HashSet<>();
 	private boolean dirty = true;
+	private boolean contentsChanged;
+
+	boolean contentsChanged()
+	{
+		return contentsChanged;
+	}
 
 	List<Potion> potions()
 	{
@@ -130,15 +136,16 @@ final class BankPotionStock
 			}
 		}
 		dirty = false;
-		boolean changed = next.size() != potions.size();
-		for (int i = 0; !changed && i < next.size(); i++)
+		contentsChanged = next.size() != potions.size();
+		boolean quantityChanged = false;
+		for (int i = 0; !contentsChanged && i < next.size(); i++)
 		{
 			Potion before = potions.get(i);
 			Potion after = next.get(i);
-			changed = before.enumId != after.enumId || before.itemId != after.itemId
-					|| before.quantity != after.quantity;
+			contentsChanged = before.enumId != after.enumId || before.index != after.index || before.itemId != after.itemId;
+			quantityChanged |= before.quantity != after.quantity;
 		}
 		potions = Collections.unmodifiableList(next);
-		return changed;
+		return contentsChanged || quantityChanged;
 	}
 }

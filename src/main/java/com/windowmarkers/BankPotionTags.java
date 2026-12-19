@@ -33,7 +33,14 @@ final class BankPotionTags
 	LayoutManager layouts;
 	@Inject
 	ChatboxPanelManager chatbox;
+	@Inject
+	BankPotionSettings settings;
 	private Layout queued;
+
+	private boolean shouldAdd(BankTag tag, Layout layout, BankPotionStock.Potion potion)
+	{
+		return settings.bankTab(potion.enumId) >= 0 && matches(tag, potion) && !listed(layout, potion);
+	}
 
 	static boolean matches(BankTag tag, BankPotionStock.Potion potion)
 	{
@@ -45,7 +52,7 @@ final class BankPotionTags
 		return Arrays.stream(layout.getLayout()).anyMatch(potion.variants::contains);
 	}
 
-	private boolean editable()
+	static boolean editable(BankSearchView search)
 	{
 		return search.plugins.getPlugins().stream().anyMatch(plugin -> plugin instanceof BankTagsPlugin
 				&& search.plugins.isPluginActive(plugin)
@@ -56,8 +63,8 @@ final class BankPotionTags
 	{
 		Layout layout = search.bankTags.getActiveLayout();
 		BankTag tag = search.bankTags.getActiveBankTag();
-		if (layout == null || queued == layout || !editable()
-				|| stock.potions().stream().noneMatch(p -> matches(tag, p) && !listed(layout, p)))
+		if (layout == null || queued == layout || !editable(search)
+				|| stock.potions().stream().noneMatch(p -> shouldAdd(tag, layout, p)))
 			return;
 		queued = layout;
 		thread.invokeLater(() ->
@@ -65,12 +72,12 @@ final class BankPotionTags
 			if (queued == layout)
 				queued = null;
 			if (!current.getAsBoolean() || search.bankTags.getActiveLayout() != layout
-					|| search.bankTags.getActiveBankTag() != tag || !editable())
+					|| search.bankTags.getActiveBankTag() != tag || !editable(search))
 				return;
 			boolean modified = false;
 			for (BankPotionStock.Potion potion : stock.potions())
 			{
-				if (matches(tag, potion) && !listed(layout, potion))
+				if (shouldAdd(tag, layout, potion))
 				{
 					int[] slots = layout.getLayout();
 					int end = slots.length;
@@ -124,7 +131,7 @@ final class BankPotionTags
 		Layout layout = search.bankTags.getActiveLayout();
 		var items = search.client.getWidget(InterfaceID.Bankmain.ITEMS);
 		var bank = search.client.getItemContainer(InventoryID.BANK);
-		if (layout == null || items == null || items.isHidden() || bank == null || !editable())
+		if (layout == null || items == null || items.isHidden() || bank == null || !editable(search))
 			return;
 		String tag = search.bankTags.getActiveTag();
 		var viewCurrent = search.unchangedContext();
@@ -150,7 +157,7 @@ final class BankPotionTags
 				entry.setOption("Remove-layout");
 			entry.onClick(clicked ->
 			{
-				if (!current.getAsBoolean() || !viewCurrent.getAsBoolean() || !editable()
+				if (!current.getAsBoolean() || !viewCurrent.getAsBoolean() || !editable(search)
 						|| search.bankTags.getActiveLayout() != layout || layout.getItemAtPos(slot) != savedItem
 						|| search.client.getWidget(InterfaceID.Bankmain.ITEMS) != items || items.getChild(slot) != widget)
 					return;

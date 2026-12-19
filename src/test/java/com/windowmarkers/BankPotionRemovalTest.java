@@ -146,6 +146,7 @@ public class BankPotionRemovalTest
 			tags.search.client = base.views.client;
 			tags.search.tags = mock(TagManager.class);
 			tags.stock = base.views.stock;
+			tags.settings = base.views.settings;
 			tags.layouts = mock(LayoutManager.class);
 			tags.thread = mock(net.runelite.client.callback.ClientThread.class);
 			when(tags.search.plugins.getPlugins()).thenReturn(Collections.singleton(plugin));

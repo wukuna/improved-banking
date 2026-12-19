@@ -59,7 +59,7 @@ final class SetupInventoryWidgets
 				for (int i = 0; i < actions.length; i++)
 					if (actions[i] != null)
 						widget.setAction(i, actions[i]);
-			WidgetConfigNode config = client == null ? null : client.getWidgetConfig(source);
+			WidgetConfigNode config = client == null || virtualSource.test(source) ? null : client.getWidgetConfig(source);
 			int mask = config == null ? source.getClickMask() : config.getClickMask();
 			widget.setClickMask(mask & ~(WidgetConfig.DRAG | WidgetConfig.DRAG_ON | WidgetConfig.WIDGET_USE_TARGET));
 			widget.setOnOpListener(source.getOnOpListener());
@@ -163,7 +163,7 @@ final class SetupInventoryWidgets
 	void clicked(MenuOptionClicked event, Client client)
 	{
 		Copy copy = menus.get(event.getMenuEntry());
-		if (event.isConsumed() || copy == null)
+		if (event.isConsumed() || copy == null || event.getParam1() != InterfaceID.Bankmain.ITEMS)
 			return;
 		ItemContainer bank = client.getItemContainer(InventoryID.BANK);
 		int index = copy.source.getIndex();

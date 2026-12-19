@@ -183,6 +183,7 @@ final class BankPotionLayout
 				background.setDragParent(parent);
 				background.setClickMask(background.getClickMask() | WidgetConfig.DRAG | WidgetConfig.DRAG_ON);
 				background.setDragDeadTime(Math.max(5, background.getDragDeadTime()));
+				background.setDragDeadZone(Math.max(5, background.getDragDeadZone()));
 				background.setHasListener(true);
 				background.setOnDragCompleteListener((JavaScriptCallback) event ->
 				{
@@ -229,8 +230,7 @@ final class BankPotionLayout
 			Row row = section.get(i);
 			row.column = i % 2;
 			row.lastX = row.column == 0 ? 0 : (parent.getWidth() + 1) / 2;
-			row.parts[0].setOriginalX(row.lastX);
-			row.parts[0].setOriginalY(top + i / 2 * height);
+			place(row.parts[0], row.lastX, top + i / 2 * height, parent.getWidth() / 2);
 		}
 	}
 

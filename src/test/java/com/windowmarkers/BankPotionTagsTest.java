@@ -73,11 +73,37 @@ public class BankPotionTagsTest
 	}
 
 	@Test
+	public void externalReadOnlySearchDoesNotInjectStorageWidgets()
+	{
+		var f = new BankPotionViewsTest.Fixture();
+		when(f.views.searchView.bankTags.getActiveBankTag()).thenReturn(id -> id == 101);
+		when(f.views.searchView.bankTags.getActiveTag()).thenReturn("inventory setup");
+		f.views.append();
+		assertEquals(1, f.items.children.size());
+	}
+
+	@Test
+	public void oldTagsAloneCannotAddStorageToTheBank()
+	{
+		var f = new BankPotionViewsTest.Fixture();
+		when(f.views.searchView.bankTags.getActiveBankTag()).thenReturn(id -> id == 101);
+		when(f.views.searchView.bankTags.getActiveTag()).thenReturn("supplies");
+		BankTagsPlugin provider = (BankTagsPlugin) f.views.searchView.plugins.getPlugins().iterator().next();
+		when(provider.getOptions()).thenReturn(BankTagsService.OPTION_ALLOW_MODIFICATIONS);
+		f.views.append();
+		assertEquals(1, f.items.children.size());
+		verify(f.views.configs, never()).setRSProfileConfiguration(anyString(), anyString(), any());
+	}
+
+	@Test
 	public void regularTagTabsIncludeMatchingStoredDosesWithoutWritingBankPositions()
 	{
 		var f = new BankPotionViewsTest.Fixture();
 		when(f.views.searchView.bankTags.getActiveBankTag()).thenReturn(id -> id == 101);
 		when(f.views.searchView.bankTags.getActiveTag()).thenReturn("supplies");
+		BankTagsPlugin provider = (BankTagsPlugin) f.views.searchView.plugins.getPlugins().iterator().next();
+		when(provider.getOptions()).thenReturn(BankTagsService.OPTION_ALLOW_MODIFICATIONS);
+		when(f.views.configs.getRSProfileConfiguration("windowmarkers", "storedPotion.1000.tab")).thenReturn("0");
 		assertFalse(f.views.searchView.isActive());
 		f.views.append();
 		assertEquals(2, f.items.children.size());
@@ -94,9 +120,33 @@ public class BankPotionTagsTest
 	}
 
 	@Test
+	public void removingBankAccessKeepsPresetAccessAndSearchAloneDoesNotGrantTagAccess()
+	{
+		var f = new BankPotionViewsTest.Fixture();
+		when(f.views.searchView.bankTags.getActiveBankTag()).thenReturn(id -> id == 101);
+		when(f.views.searchView.bankTags.getActiveTag()).thenReturn("supplies");
+		BankTagsPlugin provider = (BankTagsPlugin) f.views.searchView.plugins.getPlugins().iterator().next();
+		when(provider.getOptions()).thenReturn(BankTagsService.OPTION_ALLOW_MODIFICATIONS);
+		when(f.views.configs.getRSProfileConfiguration("windowmarkers", "storedPotion.1000.tab")).thenReturn("-1");
+		when(f.views.configs.getRSProfileConfiguration("windowmarkers", "storedPotion.1000.search")).thenReturn("true");
+		f.views.append();
+		assertEquals(1, f.items.children.size());
+		when(f.views.searchView.bankTags.getActiveBankTag()).thenReturn(null);
+		when(f.views.searchView.bankTags.getActiveTag()).thenReturn(null);
+		f.preset();
+		f.views.append();
+		assertEquals(2, f.items.children.size());
+		assertEquals(104, f.items.children.get(1).getItemId());
+		verify(f.views.configs, never()).setRSProfileConfiguration(anyString(), anyString(), any());
+	}
+
+	@Test
 	public void unrelatedTagsAndVisibleRealStockDoNotProduceExtraIcons()
 	{
 		var f = new BankPotionViewsTest.Fixture();
+		BankTagsPlugin provider = (BankTagsPlugin) f.views.searchView.plugins.getPlugins().iterator().next();
+		when(provider.getOptions()).thenReturn(BankTagsService.OPTION_ALLOW_MODIFICATIONS);
+		when(f.views.configs.getRSProfileConfiguration("windowmarkers", "storedPotion.1000.tab")).thenReturn("0");
 		when(f.views.searchView.bankTags.getActiveBankTag()).thenReturn(id -> id == 999);
 		f.views.append();
 		assertEquals(1, f.items.children.size());
@@ -105,6 +155,16 @@ public class BankPotionTagsTest
 		f.items.children.get(0).setItemQuantity(2);
 		f.views.append();
 		assertEquals(1, f.items.children.size());
+	}
+
+	@Test
+	public void oldTagsDoNotAutomaticallyPersistUnselectedPotions()
+	{
+		Fixture f = new Fixture();
+		when(f.base.views.configs.getRSProfileConfiguration("windowmarkers", "storedPotion.1000.tab")).thenReturn(null);
+		f.tags.includeInLayout(() -> true, f.rebuild);
+		assertTrue(f.pending.isEmpty());
+		verifyNoInteractions(f.tags.layouts);
 	}
 
 	@Test
@@ -210,6 +270,8 @@ public class BankPotionTagsTest
 		{
 			tags.search = base.views.searchView;
 			tags.stock = base.views.stock;
+			tags.settings = base.views.settings;
+			when(base.views.configs.getRSProfileConfiguration("windowmarkers", "storedPotion.1000.tab")).thenReturn("0");
 			tags.thread = mock(ClientThread.class);
 			tags.layouts = mock(LayoutManager.class);
 			when(tags.search.plugins.getPlugins()).thenReturn(Collections.singleton(plugin));

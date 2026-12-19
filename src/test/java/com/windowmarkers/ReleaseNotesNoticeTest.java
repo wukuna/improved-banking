@@ -59,7 +59,7 @@ public class ReleaseNotesNoticeTest
 		String message = messages.getValue().getRuneLiteFormattedMessage();
 		assertEquals(1, message.split("Improved Banking", -1).length - 1);
 		assertEquals(3, message.split("<br>\\* ", -1).length - 1);
-		assertTrue(message.contains("View > Worn equipment"));
+		assertTrue(message.contains("Add potion to bank window"));
 		assertFalse(message.contains("Recent updates"));
 		assertEquals(ReleaseNotesNotice.RELEASE, seen);
 		notice.onGameStateChanged(loggedIn());

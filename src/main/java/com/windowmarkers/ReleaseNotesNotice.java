@@ -18,12 +18,13 @@ import net.runelite.client.events.ProfileChanged;
 @Singleton
 final class ReleaseNotesNotice
 {
-	static final String RELEASE = "2026-12-11-preview-size";
+	static final String RELEASE = "2026-12-19-stored-potions";
 	static final String SEEN_KEY = "releaseNotesShown";
 	private static final String[] UPDATES = {
-			"Resize the worn-equipment hover preview under View > Worn equipment.",
-			"Preview size ranges from 50% to 200% and fits within the game window.",
-			"Existing previews stay at 100% unless you change their size." };
+			"Use Add potion to bank window in storage to show potions in matching tags.",
+			"Removing a potion from the bank window keeps it available in presets.",
+			"Repeated potion slots in presets now work when withdrawing from storage."
+	};
 
 	@Inject
 	private Client client;

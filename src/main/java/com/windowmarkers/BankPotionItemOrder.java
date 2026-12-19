@@ -46,6 +46,11 @@ final class BankPotionItemOrder
 		settings.configs.setRSProfileConfiguration("windowmarkers", key(tab), join(nativeOrder) + "|" + join(displayOrder));
 	}
 
+	static boolean hasOrder(BankPotionSettings settings, int tab)
+	{
+		return settings.configs.getRSProfileConfiguration("windowmarkers", key(tab)) != null;
+	}
+
 	private static String key(int tab)
 	{
 		return BankPotionSettings.PREFIX + "bankItems." + tab;

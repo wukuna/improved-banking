@@ -72,6 +72,8 @@ final class BankPotionPlacement
 		for (int i = 0; i < ordered.size(); i++)
 		{
 			Widget cell = ordered.get(i);
+			if (cell == cells.get(i))
+				continue;
 			cell.setOriginalX(slots[i][0]);
 			cell.setOriginalY(slots[i][1]);
 			cell.revalidate();
